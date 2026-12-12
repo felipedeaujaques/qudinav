@@ -1,0 +1,120 @@
+{
+  "version": 8,
+  "name": "qudinav Routing Fußgänger",
+  "metadata": {
+    "routing:description": "Kostenkarte für Fußgänger-Routing. Nicht zum Anschauen gedacht: Der R-Kanal jedes Pixels codiert die Kostenklasse. Rendern mit antialias: false, pixelRatio: 1, fester Zoom 16. Beim Dekodieren R auf den nächstgelegenen Klassenwert runden (Linienkanten werden von MapLibre leicht geglättet).",
+    "routing:classes": [
+      { "r": 0,   "name": "blocked", "cost": null, "info": "Hintergrund, Gebäude, Wasser, Autobahn, Gleise" },
+      { "r": 80,  "name": "grass",   "cost": 2.0,  "info": "Park, Wiese, Sand" },
+      { "r": 120, "name": "main",    "cost": 1.5,  "info": "Primary, Secondary, Tertiary" },
+      { "r": 160, "name": "minor",   "cost": 1.1,  "info": "Wohnstraße, Service, Track, Radweg" },
+      { "r": 200, "name": "foot",    "cost": 1.0,  "info": "Fußweg, Pfad, Treppe, Fußgängerzone" }
+    ]
+  },
+  "sources": {
+    "openmaptiles": {
+      "type": "vector",
+      "url": "https://tiles.openfreemap.org/planet"
+    }
+  },
+  "layers": [
+    {
+      "id": "background-blocked",
+      "type": "background",
+      "paint": { "background-color": "rgb(0,0,0)" }
+    },
+    {
+      "id": "park",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "park",
+      "paint": { "fill-color": "rgb(80,0,0)", "fill-antialias": false }
+    },
+    {
+      "id": "landcover-walkable",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landcover",
+      "filter": ["in", ["get", "class"], ["literal", ["grass", "sand"]]],
+      "paint": { "fill-color": "rgb(80,0,0)", "fill-antialias": false }
+    },
+    {
+      "id": "water",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "water",
+      "paint": { "fill-color": "rgb(0,0,0)", "fill-antialias": false }
+    },
+    {
+      "id": "waterway-blocked",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "waterway",
+      "filter": [
+        "all",
+        ["in", ["get", "class"], ["literal", ["river", "canal"]]],
+        ["!=", ["get", "brunnel"], "tunnel"]
+      ],
+      "layout": { "line-cap": "butt", "line-join": "round" },
+      "paint": { "line-color": "rgb(0,0,0)", "line-width": 4 }
+    },
+    {
+      "id": "building",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "building",
+      "paint": { "fill-color": "rgb(0,0,0)", "fill-antialias": false }
+    },
+    {
+      "id": "barrier-roads-rail",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": [
+        "all",
+        ["==", ["geometry-type"], "LineString"],
+        ["in", ["get", "class"], ["literal", ["motorway", "trunk", "rail", "transit"]]],
+        ["!=", ["get", "brunnel"], "tunnel"]
+      ],
+      "layout": { "line-cap": "butt", "line-join": "round" },
+      "paint": {
+        "line-color": "rgb(0,0,0)",
+        "line-width": ["match", ["get", "class"], ["motorway", "trunk"], 8, 4]
+      }
+    },
+    {
+      "id": "pedestrian-areas",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": ["==", ["geometry-type"], "Polygon"],
+      "paint": { "fill-color": "rgb(200,0,0)", "fill-antialias": false }
+    },
+    {
+      "id": "walkable-ways",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": [
+        "all",
+        ["==", ["geometry-type"], "LineString"],
+        ["in", ["get", "class"], ["literal", ["primary", "secondary", "tertiary", "minor", "service", "track", "path"]]]
+      ],
+      "layout": { "line-cap": "round", "line-join": "round" },
+      "paint": {
+        "line-color": [
+          "case",
+          ["in", ["get", "class"], ["literal", ["primary", "secondary", "tertiary"]]], "rgb(120,0,0)",
+          ["all", ["==", ["get", "class"], "path"], ["!=", ["get", "subclass"], "cycleway"]], "rgb(200,0,0)",
+          "rgb(160,0,0)"
+        ],
+        "line-width": [
+          "match", ["get", "class"],
+          ["primary", "secondary", "tertiary"], 7,
+          ["minor", "service"], 5,
+          3
+        ]
+      }
+    }
+  ]
+}
