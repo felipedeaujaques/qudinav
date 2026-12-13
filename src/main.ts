@@ -34,7 +34,7 @@ function runWorker(req: RouteRequest): Promise<RouteResponse> {
   });
 }
 
-const routingStyle: Promise<StyleSpecification> = fetch('/routing-style.json').then((r) => r.json());
+const routingStyle: Promise<StyleSpecification> = fetch(`${import.meta.env.BASE_URL}routing-style.json`).then((r) => r.json());
 
 let start: maplibregl.Marker | null = null;
 let goal: maplibregl.Marker | null = null;
