@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- qudinav: walking pedestrian -->
+  <circle cx="32" cy="32" r="31" fill="#2da44e"/>
+  <g fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M33 22 L29 36"/>
+    <path d="M29 36 L36 43 L37 52"/>
+    <path d="M29 36 L25 44 L19 49"/>
+    <path d="M24 31 L32 24 L37 30 L43 31"/>
+  </g>
+  <circle cx="35" cy="14" r="4.6" fill="#fff"/>
+</svg>
